@@ -84,16 +84,18 @@ function itensParaLista(itens: ItemLista[]): { item: ItemLista; ids: string[]; t
     if (usados.has(i)) return;
     const variante = item.variante || "";
     const sufixoNome = /\s*2\s*E\s*3\s*LUGARES\s*/i;
-    if (variante.endsWith("— 2 Lugares") || variante.endsWith("— 3 Lugares")) {
-      const peca = variante.endsWith("— 2 Lugares") ? "2" : "3";
-      const prefixo = variante.slice(0, -"2 Lugares".length);
+    const mPeca = variante.match(/^(.*— )(2|3) Lugares(.*)$/); // sufixo: ex. " — Braços de Almofada"
+    if (mPeca) {
+      const peca = mPeca[2];
+      const prefixo = mPeca[1];
+      const sufixo = mPeca[3];
       const outra = peca === "2" ? "3" : "2";
       const idxPar = itens.findIndex(
         (o, j) =>
           j !== i &&
           !usados.has(j) &&
           o.nome_produto === item.nome_produto &&
-          (o.variante || "") === `${prefixo}${outra} Lugares` &&
+          (o.variante || "") === `${prefixo}${outra} Lugares${sufixo}` &&
           o.tipo_entrega === item.tipo_entrega &&
           o.retirada === item.retirada
       );
@@ -110,7 +112,9 @@ function itensParaLista(itens: ItemLista[]): { item: ItemLista; ids: string[]; t
         resultado.push({
           item: {
             ...item,
-            variante: jaTemNoNome ? prefixo.replace(/\s*—\s*$/, "").trim() || null : `${prefixo}2 e 3 Lugares`,
+            variante: jaTemNoNome
+              ? (prefixo.replace(/\s*—\s*$/, "").trim() + sufixo).trim() || null
+              : `${prefixo}2 e 3 Lugares${sufixo}`,
           },
           ids: [item.id, par.id],
           total: item.total + par.total,
@@ -120,7 +124,7 @@ function itensParaLista(itens: ItemLista[]): { item: ItemLista; ids: string[]; t
       if (idxPar === -1) {
         // peça única: "Sofá Nobre 2 lugares — cor"
         const nome = item.nome_produto.replace(sufixoNome, " ").replace(/\s+/g, " ").trim();
-        const cor = prefixo.replace(/\s*—\s*$/, "").trim();
+        const cor = (prefixo.replace(/\s*—\s*$/, "").trim() + sufixo).trim();
         resultado.push({
           item: { ...item, nome_produto: `${nome} ${peca} Lugares`, variante: cor || null },
           ids: [item.id],
