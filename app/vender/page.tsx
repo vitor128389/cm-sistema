@@ -1149,6 +1149,9 @@ function VenderPageConteudo() {
       const aVista2ComDesconto = Math.round((preco2 - desconto2 / quantidade) * 100) / 100;
       const aVista3ComDesconto = Math.round((preco3 - desconto3 / quantidade) * 100) / 100;
       const motivoConjunto = descontoValor > 0 ? motivoDescontoItem.trim() : null;
+      // Braços de Almofada também nas peças do conjunto (antes só saía na venda
+      // de peça avulsa, e a encomenda/impressão ia sem essa informação)
+      const bracosNaNota = mostrarOpcaoBracosAlmofada() && bracosAlmofada ? " — Braços de Almofada" : "";
       setCarrinho((atual) => [
         ...atual,
         {
@@ -1160,7 +1163,7 @@ function VenderPageConteudo() {
           valorAVista: aVista2ComDesconto,
           varianteId: v2?.id || null,
           varianteNome: nomeVarianteConjunto("2"),
-          cor: `${tecidoSel}${corExtraTecidoPeca()} — 2 Lugares`,
+          cor: `${tecidoSel}${corExtraTecidoPeca()} — 2 Lugares${bracosNaNota}`,
           desconto: desconto2,
           motivoDesconto: desconto2 > 0 ? motivoConjunto : null,
         },
@@ -1173,7 +1176,7 @@ function VenderPageConteudo() {
           valorAVista: aVista3ComDesconto,
           varianteId: v3?.id || null,
           varianteNome: nomeVarianteConjunto("3"),
-          cor: `${tecidoSel}${corExtraTecidoPeca()} — 3 Lugares`,
+          cor: `${tecidoSel}${corExtraTecidoPeca()} — 3 Lugares${bracosNaNota}`,
           desconto: desconto3,
           motivoDesconto: desconto3 > 0 ? motivoConjunto : null,
         },
