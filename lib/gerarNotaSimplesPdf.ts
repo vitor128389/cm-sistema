@@ -12,14 +12,16 @@ function mesclarConjuntosSofa(itens: VendaItem[]): VendaItem[] {
   itens.forEach((item, i) => {
     if (usados.has(i)) return;
     const variante = item.variante || "";
-    if (variante.endsWith("— 2 Lugares")) {
-      const prefixo = variante.slice(0, -"2 Lugares".length);
+    const m2 = variante.match(/^(.*— )2 Lugares(.*)$/); // sufixo: ex. " — Braços de Almofada"
+    if (m2) {
+      const prefixo = m2[1]; // ex: "Suede — "
+      const sufixo = m2[2];
       const idxPar = itens.findIndex(
         (outro, j) =>
           j !== i &&
           !usados.has(j) &&
           outro.nome_produto === item.nome_produto &&
-          (outro.variante || "") === `${prefixo}3 Lugares` &&
+          (outro.variante || "") === `${prefixo}3 Lugares${sufixo}` &&
           outro.tipo_entrega === item.tipo_entrega &&
           outro.retirada === item.retirada
       );
@@ -29,8 +31,8 @@ function mesclarConjuntosSofa(itens: VendaItem[]): VendaItem[] {
         usados.add(idxPar);
         const jaTemNoNome = item.nome_produto.toUpperCase().includes("2 E 3 LUGARES");
         const varianteFinal = jaTemNoNome
-          ? prefixo.replace(/\s*—\s*$/, "").trim() || null
-          : `${prefixo}2 e 3 Lugares`;
+          ? (prefixo.replace(/\s*—\s*$/, "").trim() + sufixo).trim() || null
+          : `${prefixo}2 e 3 Lugares${sufixo}`;
         resultado.push({
           ...item,
           variante: varianteFinal,

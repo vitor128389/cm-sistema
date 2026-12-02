@@ -53,10 +53,11 @@ export function linhasEncomendaMensagem(itens: ItemMensagem[]): string[] {
   const linhas: string[] = [];
   const pecas = new Map<string, { nome: string; base: string; q2: number; q3: number; ordem: number; obs?: string | null }>();
   itens.forEach((i, ordem) => {
-    const m = i.variante?.match(/^(.*?)\s+—\s+(2|3) Lugares$/);
+    const m = i.variante?.match(/^(.*?)\s+—\s+(2|3) Lugares(.*)$/);
     if (m && /2 E 3/i.test(i.nome_produto)) {
-      const chave = `${i.nome_produto}|${m[1]}`;
-      const g = pecas.get(chave) || { nome: i.nome_produto, base: m[1], q2: 0, q3: 0, ordem, obs: null };
+      const base = `${m[1]}${m[3]}`; // m[3]: ex. " — Braços de Almofada"
+      const chave = `${i.nome_produto}|${base}`;
+      const g = pecas.get(chave) || { nome: i.nome_produto, base, q2: 0, q3: 0, ordem, obs: null };
       if (!g.obs && i.observacao?.trim()) g.obs = i.observacao;
       if (m[2] === "2") g.q2 += i.quantidade;
       else g.q3 += i.quantidade;
