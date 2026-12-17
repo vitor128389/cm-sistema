@@ -140,7 +140,7 @@ export interface ItemCarrinho {
   origemLojaId?: string | null; // quando preenchido, a baixa desse item sai dessa loja específica em vez da loja ativa (venda de estoque de outra loja)
 }
 
-export type FormaRecebimento = "retirada" | "entrega" | "misto";
+export type FormaRecebimento = "retirada" | "retirada_fabrica" | "entrega" | "misto";
 
 
 /* ---------------- Caixa, Movimento, Administração ---------------- */

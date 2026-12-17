@@ -64,6 +64,7 @@ function VenderPageConteudo() {
   const [passo, setPasso] = useState<1 | 2 | 3 | 4>(1);
   const { lojaAtual } = useLoja();
   const [todasLojas, setTodasLojas] = useState<{ id: string; nome: string }[]>([]);
+  const ehItabaiana = (todasLojas.find((l) => l.id === lojaAtual)?.nome || "").toLowerCase().includes("itabaiana");
   const [cidadesConhecidas, setCidadesConhecidas] = useState<string[]>([]);
   const [povoadosConhecidos, setPovoadosConhecidos] = useState<string[]>([]);
 
@@ -186,6 +187,8 @@ function VenderPageConteudo() {
   const [prazoEntregaMaximo, setPrazoEntregaMaximo] = useState("");
   const [prazoDiasUteis, setPrazoDiasUteis] = useState<number | null>(null);
   const [formaRecebimento, setFormaRecebimento] = useState<FormaRecebimento>("retirada");
+  // "Retirada na fábrica" existe só na loja de Itabaiana; as duas retiradas não pedem endereço
+  const ehRetiradaSemEndereco = formaRecebimento === "retirada" || formaRecebimento === "retirada_fabrica";
   const [vendaSemCliente, setVendaSemCliente] = useState(false);
   const [formatoImpressao, setFormatoImpressao] = useState<"a4" | "cupom88">("a4");
   const [vendaConcluida, setVendaConcluida] = useState<{
@@ -199,9 +202,16 @@ function VenderPageConteudo() {
     motivoDescontoGeral: string | null;
     custoAdicional: number;
     descricaoCustoAdicional: string | null;
+    formaRecebimento: FormaRecebimento;
   } | null>(
     null
   );
+
+  // se trocar de loja com "Retirada na fábrica" marcada, volta pra retirada normal (só Itabaiana tem)
+  useEffect(() => {
+    if (!ehItabaiana && formaRecebimento === "retirada_fabrica") setFormaRecebimento("retirada");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ehItabaiana]);
 
   useEffect(() => {
     carregarNomesCategorias();
@@ -616,7 +626,7 @@ function VenderPageConteudo() {
     for (const c of celularesPreenchidos) {
       if (apenasNumeros(c.numero).length !== 11) return "Cada celular precisa ter os 11 números completos.";
     }
-    if (formaRecebimento !== "retirada") {
+    if (!ehRetiradaSemEndereco) {
       if (!endereco.trim()) return "Preencha o endereço (ou selecione Retirada na loja).";
       if (!semNumero && !numero.trim()) return "Preencha o número da casa (ou marque Sem número).";
     }
@@ -1748,6 +1758,7 @@ function VenderPageConteudo() {
         motivoDescontoGeral: motivoDescontoGeralFinal,
         custoAdicional: custoAdicionalFinal,
         descricaoCustoAdicional: descricaoCustoAdicionalFinal,
+        formaRecebimento,
       });
       setPasso(4);
       carregarProdutos();
@@ -1937,10 +1948,11 @@ function VenderPageConteudo() {
               <p className="text-xs font-semibold text-madeira-700 mb-2">
                 Como o cliente vai receber os produtos?
               </p>
-              <div className="grid grid-cols-3 gap-2 mb-1">
+              <div className={`grid ${ehItabaiana ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"} gap-2 mb-1`}>
                 {(
                   [
                     ["retirada", "Retirada na loja"],
+                    ...(ehItabaiana ? ([["retirada_fabrica", "Retirada na fábrica"]] as [FormaRecebimento, string][]) : []),
                     ["entrega", "Entrega"],
                     ["misto", "Misto"],
                   ] as [FormaRecebimento, string][]
@@ -1962,7 +1974,7 @@ function VenderPageConteudo() {
               )}
             </div>
 
-            {formaRecebimento !== "retirada" && (
+            {!ehRetiradaSemEndereco && (
               <>
                 <label className="block">
                   <span className="text-xs text-madeira-600 mb-1 block">Cidade</span>
@@ -3040,6 +3052,7 @@ function VenderPageConteudo() {
         {vendaConcluida && formatoImpressao === "cupom88" && (
           <ComprovanteCupom88mm
             numeroPedido={vendaConcluida.numeroPedido}
+            formaRecebimento={vendaConcluida.formaRecebimento}
             cliente={
               vendaSemCliente
                 ? null
@@ -3100,6 +3113,7 @@ function VenderPageConteudo() {
         {vendaConcluida && formatoImpressao === "a4" && (
           <ComprovanteImpressao
             numeroPedido={vendaConcluida.numeroPedido}
+            formaRecebimento={vendaConcluida.formaRecebimento}
             rotaNome={vendaConcluida.rotaNome}
             rotaCor={vendaConcluida.rotaCor}
             descontoGeral={vendaConcluida.descontoGeral}

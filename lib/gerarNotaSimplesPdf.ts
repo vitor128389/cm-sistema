@@ -218,7 +218,7 @@ export async function gerarNotaSimplesPdf(venda: Venda, loja: LojaCompleta | nul
     fonte(true, 8);
     cor([255, 255, 255]);
     doc.text("QTD", colQtd, y + 4.8);
-    doc.text(todosRetirada ? "PRODUTO  —  RETIRADA NA LOJA" : "PRODUTO", colProd, y + 4.8);
+    doc.text(todosRetirada ? (venda.forma_recebimento === "retirada_fabrica" ? "PRODUTO  —  RETIRADA NA FÁBRICA" : "PRODUTO  —  RETIRADA NA LOJA") : "PRODUTO", colProd, y + 4.8);
     doc.text("VALOR", colValor, y + 4.8, { align: "right" });
     y += 9;
   }

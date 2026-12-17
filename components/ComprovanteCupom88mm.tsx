@@ -17,6 +17,7 @@ interface ClienteResumo {
 
 interface Props {
   numeroPedido: number;
+  formaRecebimento?: string | null;
   rotuloNumero?: string; // ex.: "TROCA"
   cliente: ClienteResumo | null;
   itens: VendaItem[];
@@ -110,6 +111,7 @@ function Linha({
 
 export default function ComprovanteCupom88mm({
   numeroPedido,
+  formaRecebimento,
   rotuloNumero,
   cliente,
   itens,
@@ -189,7 +191,7 @@ export default function ComprovanteCupom88mm({
         </>
       ) : null}
 
-      {todosRetirada && <p style={p({ textAlign: "center", fontWeight: 900 })}>RETIRADA NA LOJA</p>}
+      {todosRetirada && <p style={p({ textAlign: "center", fontWeight: 900 })}>{formaRecebimento === "retirada_fabrica" ? "RETIRADA NA FÁBRICA" : "RETIRADA NA LOJA"}</p>}
 
       {/* Cabeçalho das colunas — igual ao cupom de referência */}
       <div style={{ display: "flex", fontSize: 11, margin: "2px 0" }}>

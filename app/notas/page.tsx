@@ -1662,6 +1662,7 @@ export default function NotasPage() {
         {notaImprimindo && formatoImpressao === "cupom88" && (
           <ComprovanteCupom88mm
             numeroPedido={notaImprimindo.numero_pedido}
+            formaRecebimento={notaImprimindo.forma_recebimento}
             rotuloNumero={rotuloNota}
             cliente={
               notaImprimindo.clientes
@@ -1700,6 +1701,7 @@ export default function NotasPage() {
         {notaImprimindo && formatoImpressao === "a4" && (
           <ComprovanteImpressao
             numeroPedido={notaImprimindo.numero_pedido}
+            formaRecebimento={notaImprimindo.forma_recebimento}
             rotuloNumero={rotuloNota}
             criadoEm={notaImprimindo.criado_em}
             rotaNome={notaImprimindo.rota_nome ?? null}

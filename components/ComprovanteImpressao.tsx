@@ -35,6 +35,7 @@ interface ClienteResumo {
 
 interface Props {
   numeroPedido: number;
+  formaRecebimento?: string | null; // "retirada_fabrica" troca o selo para RETIRADA NA FÁBRICA
   rotuloNumero?: string; // ex.: "TROCA" — mostra "TROCA #15" no lugar de "#15"
   rotaNome?: string | null;
   rotaCor?: string | null;
@@ -299,6 +300,7 @@ function linhaItem(
 
 function ViaComprovante({
   numeroPedido,
+  formaRecebimento,
   rotuloNumero,
   rotaNome,
   rotaCor,
@@ -424,7 +426,7 @@ function ViaComprovante({
               padding: "2px 7px",
             }}
           >
-            RETIRADA NA LOJA
+            {formaRecebimento === "retirada_fabrica" ? "RETIRADA NA FÁBRICA" : "RETIRADA NA LOJA"}
           </span>
           <table>
             <thead>
@@ -506,7 +508,7 @@ function ViaComprovante({
                 padding: "2px 7px",
               }}
             >
-              RETIRADA NA LOJA
+              {formaRecebimento === "retirada_fabrica" ? "RETIRADA NA FÁBRICA" : "RETIRADA NA LOJA"}
             </span>
           ) : (
             <p style={{ fontWeight: 700, fontSize: "0.88rem", margin: "6px 0 2px", color: COR_VERDE_ESCURO }}>
